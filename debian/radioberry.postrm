@@ -1,0 +1,16 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+set -e
+
+case "$1" in
+    remove | purge)
+        for f in radioberry-rpi4-i2s.rbf radioberry-rpi5-pio.rbf; do
+            if [ -L "/usr/lib/firmware/$f" ]; then
+                rm -f "/usr/lib/firmware/$f"
+            fi
+        done
+        rm -f /boot/firmware/overlays/radioberry.dtbo
+        ;;
+esac
+
+#DEBHELPER#
