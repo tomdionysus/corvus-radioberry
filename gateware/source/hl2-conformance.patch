@@ -1,0 +1,61 @@
+Standard-conformance edits to the Hermes-Lite 2 radio core in
+Hermes-Lite2-3e467fd-radioberry-pio.tar.xz (IEEE 1800-2005), applied by
+tools/build.sh after unpacking it. radio.v's own edits are in this
+project's copy, rtl/core/radio.sv.
+
+- receiver.v, vna_scanner.v: body parameters CICRATE and RATE48 given a
+  default (every instance sets them). The images no longer build
+  vna_scanner.v; tools/sim.sh radioeq at bfeb533 simulates it.
+- vna_scanner.v, receiver_nco.v: always @* blocks written always_comb,
+  which also runs at time zero, so a simulator computes their outputs
+  before the first clock as the hardware has them.
+
+Both images are byte for byte the same with and without these edits.
+
+diff -ru a/Hermes-Lite2-3e467fd/gateware/rtl/radio_openhpsdr1/receiver_nco.v b/Hermes-Lite2-3e467fd/gateware/rtl/radio_openhpsdr1/receiver_nco.v
+--- a/Hermes-Lite2-3e467fd/gateware/rtl/radio_openhpsdr1/receiver_nco.v	2026-07-30 08:16:02.000000000 +0100
++++ b/Hermes-Lite2-3e467fd/gateware/rtl/radio_openhpsdr1/receiver_nco.v	2026-11-16 03:16:07.115199474 +0000
+@@ -137,7 +137,7 @@
+
+ end else begin
+
+-  always @(*) begin
++  always_comb begin
+     out_data_I = out_data_I2;
+     out_data_Q = out_data_Q2;
+   end
+diff -ru a/Hermes-Lite2-3e467fd/gateware/rtl/radio_openhpsdr1/receiver.v b/Hermes-Lite2-3e467fd/gateware/rtl/radio_openhpsdr1/receiver.v
+--- a/Hermes-Lite2-3e467fd/gateware/rtl/radio_openhpsdr1/receiver.v	2026-07-30 08:16:02.000000000 +0100
++++ b/Hermes-Lite2-3e467fd/gateware/rtl/radio_openhpsdr1/receiver.v	2026-11-16 03:16:07.099359394 +0000
+@@ -42,7 +42,7 @@
+   output signed [17:0] cordic_outdata_Q
+   );
+
+-  parameter CICRATE;
++  parameter CICRATE = 0;
+
+ // gain adjustment, Hermes reduced by 6dB to match previous receiver code.
+ // Hermes-Lite gain reduced to calibrate QtRadio
+diff -ru a/Hermes-Lite2-3e467fd/gateware/rtl/radio_openhpsdr1/vna_scanner.v b/Hermes-Lite2-3e467fd/gateware/rtl/radio_openhpsdr1/vna_scanner.v
+--- a/Hermes-Lite2-3e467fd/gateware/rtl/radio_openhpsdr1/vna_scanner.v	2026-07-30 08:16:02.000000000 +0100
++++ b/Hermes-Lite2-3e467fd/gateware/rtl/radio_openhpsdr1/vna_scanner.v	2026-11-16 03:16:07.104157005 +0000
+@@ -46,8 +46,8 @@
+   input               [15:0] vna_count
+ );
+
+-parameter CICRATE;
+-parameter RATE48;   // The decimation for 48000 sps
++parameter CICRATE = 0;
++parameter RATE48 = 0;   // The decimation for 48000 sps
+
+ localparam DECIMATION = (RATE48 * CICRATE * 8) * 6; // The decimation; the number of clocks per output sample
+
+@@ -93,7 +93,7 @@
+   end
+ end
+
+-always @* begin
++always_comb begin
+   tx_freq_next        = tx_freq;
+   //tx_zero_next        = tx_zero;
+   vna_state_next      = vna_state;
