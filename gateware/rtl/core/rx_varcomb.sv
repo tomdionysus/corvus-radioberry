@@ -3,7 +3,7 @@
 // The variable CIC's combs, decimation control and output rounding for all
 // the receivers (rx_cic_int.sv has their integrators): the Hermes-Lite 2
 // core's varcic.v in each receiver, with its registers pruned (Hogenauer;
-// TODO/2026-11-17-core-takeover.md stage 2b).
+// docs/core.md).
 //
 // varcic.v, per receiver and for I and Q: on every input sample a counter
 // counts to the decimation; on the last it raises the output strobe for

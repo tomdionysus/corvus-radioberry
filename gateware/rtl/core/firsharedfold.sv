@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Design A+B of docs/core-rework.md, section 9: one decimate-by-8 receive
+// The receive filter of docs/core.md: one decimate-by-8 receive
 // filter shared by all the receivers (as design B, firshared.sv, with the
 // same ports and module name) that also uses the coefficients' symmetry
 // (as design A, firfold.sv). With the core's 976 coefficients (its

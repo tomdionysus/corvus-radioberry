@@ -38,7 +38,8 @@ libsystemd.
 
 ## Fixed constraints
 
-- The board: an AD9866 converter and a Cyclone 10 LP 10CL025 FPGA, wired
+- The board: an AD9866 converter and a Cyclone 10 LP FPGA (10CL025 or
+  10CL016, one image each), wired
   to the Pi's GPIO header. The wiring sets which Pi pins each link can use
   ([hardware discovery](https://github.com/tomdionysus/corvus-radioberry/blob/main/gateware/docs/hardware-discovery.md)).
 - FPGA configuration: passive serial over GPIO 13, 24 and 27, with 22 and

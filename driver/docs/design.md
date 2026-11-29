@@ -6,8 +6,9 @@
   chip select 0. The five FPGA configuration lines are gpiod descriptors
   from the same node.
 - `probe()` picks the board's transport from the SoC (`brcm,bcm2711` or
-  `brcm,bcm2712`), loads that board's image with `request_firmware`,
-  checks CONF_DONE and nSTATUS, and polls the image's status over SPI
+  `brcm,bcm2712`), loads that board's image with `request_firmware`
+  (the 10CL025 image, then the 10CL016 image if the FPGA pulls nSTATUS
+  low or leaves CONF_DONE low; the `fpga` parameter fixes the choice), and polls the image's status over SPI
   until it reports the AD9866 set up and the radio running. It then
   checks the image's ID and CAPS registers (the right image for this
   board) and starts the transport. Any failure unwinds completely.

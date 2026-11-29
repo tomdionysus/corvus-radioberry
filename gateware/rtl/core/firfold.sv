@@ -3,7 +3,7 @@
 // Decimate-by-8 FIR filter, symmetric (folded): a drop-in for the
 // Hermes-Lite 2 core's firX8R8 with the same ports and the same 976
 // coefficients (the core's coefL4*.mif files, by James Ahlstrom N2ADR and
-// Phil Harman VK6APH). Design A of docs/core-rework.md, section 9. Not in
+// Phil Harman VK6APH). The folded design of docs/core.md. Not in
 // the images: it is the reference the images' filter (firsharedfold.sv,
 // the same sums for all receivers at once) is simulated against.
 //

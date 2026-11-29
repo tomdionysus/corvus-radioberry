@@ -174,13 +174,13 @@ The same scripts, with these differences:
 - The root is usually on an SD card: `/dev/mmcblk0p2`, disk
   `/dev/mmcblk0`, often an MBR table (`add-partition.sh` handles both).
 - The Pi 4 driver uses the PCM block and DMA, not the RP1 PIO, so the
-  6.6 and 6.12.19 results above (both about the RP1 PIO) say nothing
+  6.6 and 6.12.19 results below (both about the RP1 PIO) say nothing
   about it; run every kernel.
 - Bullseye (6.1.21, the last bullseye kernel) runs only on the Pi 4. The
   driver does not build there (no `<linux/pio_rp1.h>`) without compiling
   out the Pi 5 transport; `setup-second-os.sh` covers Bookworm only.
 - The Pi 4 has less CPU headroom: measure the clients at each rate up to
-  the link's limit (four receivers at 192 ksps, [rpi4.md](rpi4.md)), and
+  the link's limit (four receivers at 192 ksps, [platform.md](platform.md)), and
   watch the supply's under-voltage alarm.
 
 ## Results

@@ -11,8 +11,8 @@ everything else is shared:
 
 | Board | Link | Gateware image | sysfs `transport` | Details |
 |---|---|---|---|---|
-| Raspberry Pi 4 (BCM2711) | I2S into the PCM block, with DMA | `radioberry-rpi4-i2s.rbf` (10CL016: `radioberry-rpi4-i2s-cl016.rbf`) | `i2s` | [Raspberry Pi 4](rpi4.md) |
-| Raspberry Pi 5 (BCM2712) | RP1 PIO, with DMA | `radioberry-rpi5-pio.rbf` (10CL016: `radioberry-rpi5-pio-cl016.rbf`) | `rp1-pio` | [Raspberry Pi 5](rpi5.md) |
+| Raspberry Pi 4 (BCM2711) | I2S into the PCM block, with DMA | `radioberry-rpi4-i2s.rbf`, `radioberry-rpi4-i2s-cl016.rbf` | `i2s` | [Boards](platform.md) |
+| Raspberry Pi 5 (BCM2712) | RP1 PIO, with DMA | `radioberry-rpi5-pio.rbf`, `radioberry-rpi5-pio-cl016.rbf` | `rp1-pio` | [Boards](platform.md) |
 
 The driver reports its transport and RX limit in `struct radioberry_info`
 (`transport`, `rx_values_max`); `radioberryd` runs no more receivers than
@@ -79,7 +79,7 @@ the device gives ENODEV until a reload succeeds.
 | `tx_ring_kib` | 64 | TX ring size, KiB, rounded up to a power of two |
 | `debug` | 0 | 1: rate-limited diagnostics (each command with its reply, RX resyncs and dropped words per period, RX overruns, TX underruns); 2: every command and receiver-count change without rate limiting |
 
-The Pi 5's own parameters are in [Raspberry Pi 5](rpi5.md). `debug` is
+The Pi 5's PIO clock dividers are in [Requirements and boards](platform.md). `debug` is
 writable at run time in `/sys/module/radioberry/parameters/`.
 
 The module reloads with `rmmod radioberry; modprobe radioberry` (add

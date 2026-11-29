@@ -8,20 +8,20 @@ item is removed from here and recorded at the top of
 ## Where things stand
 
 - Released: v0.7.0 (2026-11-20; Raspberry Pi 4 and 5, Linux 6.12 and
-  6.18). The radio core is this project's own (the core takeover, done:
-  [2026-11-17-core-takeover.md](2026-11-17-core-takeover.md)); the images
-  have their own registers and the driver translates clients' Hermes-Lite
-  2 commands; one image per board (`rpi5-pio`, `rpi4-i2s`), 10CL025 only;
+  6.18). The radio core is this project's own
+  ([gateware/docs/core.md](../gateware/docs/core.md)); the images have
+  their own registers and the driver translates clients' Hermes-Lite 2
+  commands; one image per board (`rpi5-pio`, `rpi4-i2s`), 10CL025 only;
   the optional SoapySDR module; DKMS skips kernels older than 6.12.
-- Planned, not started: transmit predistortion in the gateware
-  ([2026-11-20-dpd.md](2026-11-20-dpd.md), branch `item/dpd`). Its first
-  stage is a bench measurement with the board owner; nothing else starts
-  before it.
+- Branch `item/cl016`: 10CL016 images and the driver's fallback, with an
+  external tester (section 2).
 - Branch `item/postinst-kernel-check`: the install says when no driver
   was built for the running kernel (section 3).
+- Planned, not started: transmit predistortion in the gateware
+  ([2026-11-20-dpd.md](2026-11-20-dpd.md)). Its first stage is a bench
+  measurement with the board owner; nothing else starts before it.
 - Waiting on the board owner: the stage 0 bench session of the
-  predistortion plan; stage 8 of the takeover (own filter coefficients,
-  optional); the PA HAT bias of the board on the Pi 5 (shelved).
+  predistortion plan; the PA HAT bias of the board on the Pi 5 (shelved).
 
 ## Standing decisions
 
@@ -39,8 +39,8 @@ item is removed from here and recorded at the top of
   module. Users install the Debian packages (the module through DKMS,
   built by [tools/build-deb.sh](../tools/build-deb.sh)); `cmake --install`
   is for development only.
-- Gateware: one image per board for each FPGA (10CL025; 10CL016 with four
-  receivers, `FPGA=CL016 tools/build.sh`), built from `gateware/`
+- Gateware: one image per board for each FPGA (10CL025, and 10CL016 with
+  `FPGA=CL016 tools/build.sh`), built from `gateware/`
   with Quartus Prime Lite 23.1std.1 in Docker on an x86-64 machine, one
   build at a time; bitfiles are committed and the Pi only installs them.
   The radio core is `gateware/rtl/core/` (`rbv_core.sv` and its blocks,
@@ -153,6 +153,12 @@ item is removed from here and recorded at the top of
       be the receiver-count change landing in the first period.
 - [ ] Optional: a lock-phase status bit in the I2S image, so each TX
       stream's realign is attributable (explanation now inferred).
+- [ ] Optional: this project's own filter coefficients. The receive and
+      transmit filters use the Hermes-Lite 2 project's (by James
+      Ahlstrom N2ADR and Phil Harman VK6APH). Design filters to the same
+      or a tighter specification with a tool of this project's, in C++.
+      Acceptance: the response measured against the original's; the
+      board owner decides.
 - [ ] CL016 variant, branch `item/cl016`: images for both boards (six
       receivers, three seeds each), the driver's fallback, packaging and
       `rbprobe`. Acceptance, by the external tester on a CL016 board: the
@@ -194,8 +200,19 @@ item is removed from here and recorded at the top of
 
 ## 6. SoapySDR module (`soapy/`)
 
-- [ ] The module: what is left after the runs on both boards is in
-      [SOAPYSDR.md](SOAPYSDR.md), with their results.
+- [ ] Quisk keyed on the Pi 4 (USB, no audio in): the image counted 180
+      TX underruns in about 8 s keyed; the burst from a program that
+      writes continuously counted none. Acceptance: the same count on the
+      Pi 5, and what Quisk writes while keyed.
+- [ ] `rbsoapytest` ([hardware tests](../soapy/docs/hardware-tests.md)) on
+      the Raspberry Pi 5: not run there.
+- [ ] The driver's TX underrun count rose by 5 across each loopback burst
+      on the Pi 4, none of them while the burst was written; the image
+      took every sample and counted no underrun. Acceptance: where the 5
+      are counted, from the driver.
+- [ ] Quisk on the Pi 4: three "RX samples dropped" warnings as it
+      started, none in the 30 s after. Acceptance: the same start on the
+      Pi 5 compared.
 - [ ] Programs written for the SoapyRadioberry module:
       [SOAPYSDR-COMPAT.md](SOAPYSDR-COMPAT.md) lists where the interfaces
       differ and what could be matched. The board owner decides, after

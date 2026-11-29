@@ -2,8 +2,8 @@
 //
 // The radio core: up to six receivers and one transmitter between the
 // AD9866's 12-bit converters and the image's links to the Pi, on the
-// 76.8 MHz radio clock (and 153.6 MHz for the shared blocks). Takeover
-// stage 7 (TODO/2026-11-19-core-top.md): this project's own top in place
+// 76.8 MHz radio clock (and 153.6 MHz for the shared blocks). Design:
+// docs/core.md. This project's own top in place
 // of the Hermes-Lite 2 core's radio.v, with its own registers; the
 // driver turns the Hermes-Lite 2 commands clients send into them. The
 // keying state machine keeps radio.v's states and timings (radio.v is

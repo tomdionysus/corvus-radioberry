@@ -10,8 +10,7 @@
 //   amp = PEAK * (1 - cos(pi * level / LEVEL_MAX)) / 2
 //
 // which keeps the key clicks much narrower than the straight line's
-// corners (measured: sim/cw_shape_tb.sv, TODO/2026-11-17-core-takeover.md
-// stage 6d). The cosine is the receive NCOs' table (sincos.sv), addressed
+// corners (measured: sim/cw_shape_tb.sv; docs/core.md). The cosine is the receive NCOs' table (sincos.sv), addressed
 // over half a turn; the angle is level * ANGLE_K / 2^14, just under half a
 // turn at LEVEL_MAX (short of it by 1 part in 10^6). Latency: 10 clocks (the angle 1, the table 5, the
 // rest 4).

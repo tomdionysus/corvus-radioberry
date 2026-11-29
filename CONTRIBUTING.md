@@ -17,7 +17,7 @@ daemon/    radioberryd: device layer, session, transmit policy, Protocols 1 and 
 gateware/  FPGA images, their RTL, the Hermes-Lite 2 source archive, build tools, docs/
 examples/  ft8rx and wsprrx, example FT8 and WSPR clients (optional build)
 tools/     rbprobe, rbcat, rbctl, p1probe, p2probe, shared library, driver tests, CI and check scripts
-TODO/      ACTIVE.md (open work) and COMPLETED.md (done work)
+TODO/      ACTIVE.md (open work), COMPLETED.md (done work), and the plans and notes open items link to
 ```
 
 ## Branches and CI

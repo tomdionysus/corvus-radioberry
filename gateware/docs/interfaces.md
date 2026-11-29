@@ -47,7 +47,7 @@ commands; the driver turns them into these registers
 |---|---|---|---|
 | 0x00 | ID | ro | 0x52425633 ("RBV3") |
 | 0x01 | VERSION | ro | major in 31..16, minor in 15..0 |
-| 0x02 | CAPS | ro | 3..0 receivers, 4 transmitter present, 11..8 link (1 I2S, 2 PIO), 15..12 FPGA (2 = 10CL025) |
+| 0x02 | CAPS | ro | 3..0 receivers, 4 transmitter present, 11..8 link (1 I2S, 2 PIO), 15..12 FPGA (1 = 10CL016, 2 = 10CL025) |
 | 0x03 | STATUS | rw | 0 PLL locked, 1 AD9866 set up, 2 radio running, 3 link enabled, 4 receive FIFO was full, 5 ADC hit full scale, 6 a frame had a bad CRC; write 1s to clear 4..6 |
 | 0x04 | CONTROL | rw | 0 run, 1 restart (self-clearing), 2 PA allowed, 3 AD9866 digital loopback |
 | 0x05 | KEYING | rw | 0 PTT, 1 transmit permission; clears itself unless rewritten within about a second |

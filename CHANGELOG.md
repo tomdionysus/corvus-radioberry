@@ -20,6 +20,12 @@ packages carry the same number.
   removed. The install no longer starts the service while the original's
   unit overrides it.
 
+- Documentation rationalised: the Raspberry Pi 4 and 5 pages merged into
+  [Requirements and boards](docs/platform.md); the gateware's plans,
+  evaluations and rework records replaced by one page on the
+  [radio core](gateware/docs/core.md) and one on
+  [the board](gateware/docs/hardware-discovery.md).
+
 ## 0.7.0 - 2026-11-20
 
 - Gateware: the radio core is this project's own, block by block, each

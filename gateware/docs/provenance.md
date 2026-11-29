@@ -55,19 +55,23 @@ version, source and seed reproduce an image byte for byte.
 |---|---|---|---|---|
 | `images/rpi5-pio/CL025/radioberry-rpi5-pio.rbf` | `projects/rpi5-pio` | 3 | 320981 | cffc107fef81016616cd9252d30e052a0053571c3c3451deb02ddf2066110afc |
 | `images/rpi4-i2s/CL025/radioberry-rpi4-i2s.rbf` | `projects/rpi4-i2s` | 3 | 324561 | 25943ca3eade77d19fdb0333a61a4288e581de8621420341f61976f7a990b196 |
+| `images/rpi5-pio/CL016/radioberry-rpi5-pio-cl016.rbf` | `projects/rpi5-pio`, `FPGA=CL016` | 3 | 272616 | 0d62bd91a035609dbb5feb3f9b4cdc8c194351e9198fdad2b28932af5f4ecd0c |
+| `images/rpi4-i2s/CL016/radioberry-rpi4-i2s-cl016.rbf` | `projects/rpi4-i2s`, `FPGA=CL016` | 3 | 277588 | 9b693eaa9c32c8eb500d6e2c859500e27421499072430a214692577c6aa0ecfc |
 
-Each is the seed tested on its board (receive, keyed runs into a dummy
-load, an FT8 contact), rebuilt at the release commit byte for byte.
+The 10CL025 images are the seeds tested on their boards (receive, keyed
+runs into a dummy load, an FT8 contact), rebuilt at the release commit
+byte for byte. The 10CL016 images are untested on hardware
+([cl016.md](cl016.md)).
 
-Both were also checked with this project's own toolchain, Miach
-(2026-11-20): its bitstream writer reproduces each byte for byte, every
+The 10CL025 images were also checked with this project's own toolchain,
+Miach: its bitstream writer reproduces each byte for byte, every
 clock meets setup and hold at all three corners on Quartus's routing
 (five clock endpoints of the Pi 5 image's Pi RX clock, on general
 routing, are not covered by it; Quartus times them), and its equivalence
 check of the sources finds no difference (27 770 and 28 599 obligations
 proven).
 
-Device: Cyclone 10 LP 10CL025YE144C8G. The `.rbf` is the raw bitstream,
+Devices: Cyclone 10 LP 10CL025YE144C8G and 10CL016YE144C8G. The `.rbf` is the raw bitstream,
 loaded by passive serial least significant bit first.
 
 ## Licences

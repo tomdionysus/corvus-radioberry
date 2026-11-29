@@ -4,8 +4,8 @@ Measurements made with the link test image on one RadioBerry on a
 Raspberry Pi 4. The image is written from scratch
 ([rtl/linktest](../rtl/linktest)); it is not a radio and cannot transmit.
 What it found about the board itself is in
-[Hardware discovery](hardware-discovery.md), section 10. This page holds
-the I2S link figures.
+[the board](hardware-discovery.md). This page holds the I2S link
+figures.
 
 ## Set-up
 

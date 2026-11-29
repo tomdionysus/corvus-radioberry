@@ -50,7 +50,7 @@ the radio while a program has the device open.
 | | |
 |---|---|
 | Channels | the gateware's receivers; a stream takes channels 0 to n-1, each with its own frequency |
-| Rates | 48, 96, 192, 384 ksps, one for all channels, as many channels as the board carries at the rate ([Pi 4](rpi4.md), [Pi 5](rpi5.md)) |
+| Rates | 48, 96, 192, 384 ksps, one for all channels, as many channels as the board carries at the rate ([capacity](platform.md)) |
 | Formats | `CF32`, `CS16`, `CS32` (native) |
 | Frequency | 0 to 38.4 MHz; outside, clamped with a warning |
 | Gain | `LNA`, -12 to 48 dB |

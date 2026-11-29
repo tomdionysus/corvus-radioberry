@@ -1,17 +1,10 @@
 # Gateware review
 
-An external review of the gateware, with where corvus-radioberry stands on
-each finding. The review was written against release 0.4.1; this page
-reads it against this project's own images, `rpi4-i2s` (Raspberry Pi 4) and
-`rpi5-pio` (Raspberry Pi 5).
-
-Both images are this project's own logic (control registers, AD9866
-set-up, the links to the Pi, keying and PA lines) around a radio core
-whose blocks are this project's, each simulated against the Hermes-Lite 2
-block it replaced, bit for bit or within a stated tolerance
-([provenance.md](provenance.md)). The committed images are still release
-0.6.0's, which contain the Hermes-Lite 2 blocks; the progress below is
-for the tree.
+An external review of the gateware, with where this project's images,
+`rpi4-i2s` (Raspberry Pi 4) and `rpi5-pio` (Raspberry Pi 5), stand on each
+finding. Both are this project's own logic and radio core
+([core.md](core.md)), each block simulated against the Hermes-Lite 2
+block it replaced, bit for bit or within a stated tolerance.
 
 The review's scope boundary holds: gateware can make the existing radio
 reliable, well timed, observable and numerically careful. It cannot improve
@@ -29,11 +22,11 @@ Open work on them is listed in
 |---|---|---|---|
 | 1.1 | Timing must close on every clock of the image actually built | Both CL025 images meet setup and hold on every clock, in every timing model | yes |
 | 1.2 | Timing must not depend on a lucky fitter seed | Ten seeds of each image meet timing. The ADC input capture, the worst path of every seed with 8 to 18 ps, now takes its own PLL clock about 102 ps later (+0.109 setup, +0.174 hold in the trial fit) | yes |
-| 1.3 | No exception may make a failing path pass | AD9866 TX bit 4 (FPGA pin 105) has -2.72 ns setup slack under the strict constraint in both images and passes only through a relaxed `set_max_delay`, as in the Hermes-Lite 2 constraints. Its buffer's slow-to-fast spread is wider than the AD9866's window allows, so no launch phase fixes it at the 2 mA the I/O standard offers. Both boards transmit with it; kept by the board owner's decision | no |
+| 1.3 | No exception may make a failing path pass | AD9866 TX bit 4 (FPGA pin 105) has -2.72 ns setup slack under the strict constraint in both images and passes only through a relaxed `set_max_delay`, as in the Hermes-Lite 2 constraints. Its buffer's slow-to-fast spread is wider than the AD9866's window allows, so no launch phase fixes it at the 2 mA the I/O standard offers. Both boards transmit with it; kept by the board owner's decision. The 10CL016 images miss on bits 1 and 4 by about 3.2 ns ([cl016.md](cl016.md)), also kept | no |
 | 1.4 | AD9866 bus constraints come from the datasheet and board skew | Input and output delays are taken from the Hermes-Lite 2 constraints. The TX hold model (0 ns) is looser than the datasheet's 1.5 ns; `tools/worst.sh` reports every TX pin's hold under 1.5 ns in the fast model on each build | no |
 | 1.5 | No unconstrained paths go unexplained | Not counted | no |
 | 1.6 | Timing reports are kept with each release | Kept in the build directory, not with the release | no |
-| 1.7 | CL016 timing closes | The CL016 is not supported; a CL016 variant needs someone with the board to test it | no |
+| 1.7 | CL016 timing closes | Both 10CL016 images meet setup and hold on every receive clock at every corner over three seeds; the AD9866 transmit bus misses setup by 3.23 ns ([cl016.md](cl016.md)). Untested on hardware | no |
 | 2.1 | A receiver-count change must not stop the stream | Neither image ever clears a FIFO; on the Pi 5 the receive FIFO's read side runs on the Pi's own clock. Simulation: in order across 2 to 3 receivers with the clock running, 3 to 1 with it held, and program restarts mid-value. Hardware: `rbdrivertest` passes on both boards | yes |
 | 2.2 | No samples of a removed receiver reach clients after a change | The frame index restarts at a change and the driver delivers nothing until two clean frames of the new layout have arrived | yes |
 | 2.3 | Every transition is tested, including rapid ones, with no RX clock hold in the driver | The driver no longer holds the RX clock. 2 to 3 and 3 to 1 in simulation; not every pair, not back-to-back, no hardware stress run | no |
@@ -67,7 +60,7 @@ Open work on them is listed in
 | 10.1 | RTL testbenches cover the images | Icarus Verilog testbenches for `rpi4-i2s` receive and transmit and for `rpi5-pio`, the last running the driver's own PIO programs; one for each core block against the Hermes-Lite 2 block it replaced; the whole core against an earlier revision of itself, every output on every clock | yes |
 | 10.2 | A bit-accurate DSP reference model exists | No separate model: the Hermes-Lite 2 RTL is the reference each block was simulated against. Findings 5, 6 and 8 still need response measurements | no |
 | 10.3 | Repeatable hardware checks exist | `rbdrivertest`, `ft8rx`, a TX loopback self-test, keyed runs into a dummy load | yes |
-| 10.4 | Tests run automatically and their results are kept per release | `tools/ci-pi.sh` runs six testbenches under Verilator where it is installed (both images' receive and transmit, the keying fail-safe, the core against its last Hermes-Lite 2 revision, the CW and up-converter blocks; about 8 minutes on one core); `rpi5` and `radioeq` need Icarus and are run by hand. Results are not kept per release | no |
+| 10.4 | Tests run automatically and their results are kept per release | `tools/ci-pi.sh` runs six testbenches under Verilator where it is installed (both images' receive and transmit, the keying fail-safe, the core against the Hermes-Lite 2 based core, the CW and up-converter blocks; about 8 minutes on one core); `rpi5` and `radioeq` need Icarus and are run by hand. Results are not kept per release | no |
 
 ## References
 

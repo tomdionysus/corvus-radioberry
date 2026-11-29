@@ -3,8 +3,7 @@
 // The transmit up-converter: the baseband I/Q from the interpolating CIC
 // (76.8 Msps) shifted to the transmit frequency and given to the AD9866's
 // 12-bit DAC. It replaces the Hermes-Lite 2 core's cpl_cordic.v (a 19-stage
-// CORDIC) and the core's cut of its output to the DAC's 12 bits (TODO/
-// 2026-11-17-core-takeover.md stage 6c).
+// CORDIC) and the core's cut of its output to the DAC's 12 bits (docs/core.md).
 //
 // - The NCO is the original's: a 32-bit phase advanced by the frequency
 //   word every clock, held at 0 while the word is 0.

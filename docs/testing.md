@@ -3,7 +3,7 @@
 Results from hardware. The tests themselves: [CONTRIBUTING.md](https://github.com/tomdionysus/corvus-radioberry/blob/main/CONTRIBUTING.md)
 (CI), [driver hardware tests](https://github.com/tomdionysus/corvus-radioberry/blob/main/driver/docs/driver-tests.md),
 [driver under a debug kernel](https://github.com/tomdionysus/corvus-radioberry/blob/main/driver/docs/kernel-debug.md),
-and the gateware's [simulation, timing and hardware results](https://github.com/tomdionysus/corvus-radioberry/blob/main/gateware/docs/rpi5-results.md).
+and the gateware's [radio core](https://github.com/tomdionysus/corvus-radioberry/blob/main/gateware/docs/core.md) and [board measurements](https://github.com/tomdionysus/corvus-radioberry/blob/main/gateware/docs/hardware-discovery.md).
 
 ## Test systems
 

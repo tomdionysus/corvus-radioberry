@@ -17,8 +17,7 @@ Source: [github.com/tomdionysus/corvus-radioberry](https://github.com/tomdionysu
 
 ## Reference
 
-- [Requirements and supported hardware](platform.md)
-- [Raspberry Pi 4](rpi4.md) and [Raspberry Pi 5](rpi5.md): capacity, parameters, tested kernels
+- [Requirements and boards](platform.md): hardware, pins, capacity per Pi
 - [Kernels](kernels.md): 6.12 and 6.18 differences, tested kernels
 - [radioberryd](daemon.md): configuration, protocols, clients
 - [SoapySDR](soapy.md): the optional module for SoapySDR programs
@@ -45,7 +44,10 @@ Source: [github.com/tomdionysus/corvus-radioberry](https://github.com/tomdionysu
 - [SoapySDR module](https://github.com/tomdionysus/corvus-radioberry/blob/main/soapy/README.md):
   building it, [design](https://github.com/tomdionysus/corvus-radioberry/blob/main/soapy/docs/design.md)
 - [Gateware](https://github.com/tomdionysus/corvus-radioberry/blob/main/gateware/README.md):
-  building it, [interfaces](https://github.com/tomdionysus/corvus-radioberry/blob/main/gateware/docs/interfaces.md),
+  building it, [radio core](https://github.com/tomdionysus/corvus-radioberry/blob/main/gateware/docs/core.md),
+  [interfaces](https://github.com/tomdionysus/corvus-radioberry/blob/main/gateware/docs/interfaces.md),
+  [board](https://github.com/tomdionysus/corvus-radioberry/blob/main/gateware/docs/hardware-discovery.md),
+  [CL016](https://github.com/tomdionysus/corvus-radioberry/blob/main/gateware/docs/cl016.md),
   [provenance](https://github.com/tomdionysus/corvus-radioberry/blob/main/gateware/docs/provenance.md),
   [review](https://github.com/tomdionysus/corvus-radioberry/blob/main/gateware/docs/review.md)
 - [Contributing](https://github.com/tomdionysus/corvus-radioberry/blob/main/CONTRIBUTING.md)

@@ -3,8 +3,7 @@
 // One receiver's decimation up to the variable CIC's combs: the Hermes-Lite
 // 2 core's first CIC (cic.v: 3 stages, decimating by 5, 25 bits) and the
 // five integrators of its variable CIC (varcic.v), their registers pruned
-// (Hogenauer, his error budget less two bits;
-// TODO/2026-11-17-core-takeover.md stages 2b and 2c). The combs, the
+// (Hogenauer, his error budget less two bits; docs/core.md). The combs, the
 // variable decimation's control and the output rounding are shared by all
 // the receivers (rx_varcomb.sv), which reads the last integrator.
 //
@@ -24,7 +23,7 @@
 // exactly the same output bits, always from bits 42..27; and each stage
 // keeps only its top bits (Hogenauer's register pruning, worked out for
 // decimation 40 with his error budget less two bits, in
-// TODO/2026-11-17-core-takeover.md stage 2b): integrators 43, 37, 33, 29,
+// docs/core.md): integrators 43, 37, 33, 29,
 // 25 bits, each taking the stage before's value rounded to its own
 // lowest bit. Rounded, not truncated: an integrator sums any bias in its
 // input, which truncation's would leave as an offset at the output (0.38

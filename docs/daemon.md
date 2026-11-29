@@ -88,8 +88,8 @@ Run is clear, so the driver streams nothing either.
 - Discovery reports board 6 with the gateware's version, which piHPSDR
   takes as a Hermes-Lite 2, and the gateware's receiver count as DDCs.
 - The gateware runs every receiver at one rate, the highest any enabled
-  DDC asks for (48 to 384 ksps, within the board's capacity:
-  [Raspberry Pi 4](rpi4.md), [Raspberry Pi 5](rpi5.md)); a DDC asking for
+  DDC asks for (48 to 384 ksps, within the board's
+  [capacity](platform.md)); a DDC asking for
   less is decimated in the daemon.
 - TX I/Q arrives at 192 ksps and is decimated to the gateware's 48 ksps.
 - The silent Mic/Line packets that clock the client's transmitter and the

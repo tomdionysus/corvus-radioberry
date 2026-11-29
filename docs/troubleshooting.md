@@ -41,7 +41,7 @@ tests.
 ## Fewer receivers than asked for
 
 The log says "N receivers at R ksps asked for; running M": the board
-carries no more ([Raspberry Pi 4](rpi4.md), [Raspberry Pi 5](rpi5.md)).
+carries no more ([capacity](platform.md)).
 Choose fewer receivers or a lower rate in the client.
 
 ## No transmit

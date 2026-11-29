@@ -32,7 +32,7 @@ result, and where it lives.
   both Pis (clean-down, README install from a test repo, rbprobe, FT8
   receive); the board owner signed and uploaded; GitHub release and CI
   green on main. The driver reports 0.7.0 (the 0.6.0 version slip
-  closed). Details: [2026-11-17-core-takeover.md](2026-11-17-core-takeover.md).
+  closed). Details: [2026-11-17-core-takeover.md](https://github.com/tomdionysus/corvus-radioberry/blob/v0.7.0/TODO/2026-11-17-core-takeover.md).
 - 2026-11-20: The SoapySDR module follows radioberryd's `jack_keying`
   (the board owner's correction of 2026-11-19's choice to ignore it): the
   key jack may key while a program has the device open. Tests for both
@@ -120,7 +120,7 @@ result, and where it lives.
     dropped, image counters clean, spotted by seven stations in five
     countries; one answered and could not decode the reports sent to it.
 - 2026-11-18: Core takeover, stages 1 to 3 (branch `item/gateware-core`,
-  plan [2026-11-17-core-takeover.md](2026-11-17-core-takeover.md)). Every
+  plan [2026-11-17-core-takeover.md](https://github.com/tomdionysus/corvus-radioberry/blob/v0.7.0/TODO/2026-11-17-core-takeover.md)). Every
   seed of ten of both images meets timing at `c653e37`; the Pi 5 image is
   14 647 to 14 720 logic elements (19 828 before), the Pi 4 image 15 192
   to 15 276 (about 20 400 before).
@@ -166,7 +166,7 @@ result, and where it lives.
     Quartus's placement): `rbcat` clean at every rate, FT8 over Protocol 1
     and 2 with nothing lost.
 - 2026-11-17: Gateware rework, first part (branch `item/gateware-core`,
-  [core-rework.md](../gateware/docs/core-rework.md)). `rbv_i2s`'s word and
+  [core-rework.md](https://github.com/tomdionysus/corvus-radioberry/blob/v0.7.0/gateware/docs/core-rework.md)). `rbv_i2s`'s word and
   check logic registered a cycle early (identical to v0.6.0's over 1.7
   million cycles in simulation). The receive filter replaced by design
   A+B, one folded filter shared by all receivers: equal to design A's
@@ -277,7 +277,7 @@ result, and where it lives.
   idle and 10 min under load), driver I2S transport, framed SPI control,
   6 receivers; FT8 decoded over Protocol 1 and 2 with 0 packets lost.
 - Superseded 2026-11-13 by the gateware-v2 direction, not done: the Pi 4
-  RX over SMI ([RPI4-SMI.md](RPI4-SMI.md), built and tested on
+  RX over SMI ([RPI4-SMI.md](https://github.com/tomdionysus/corvus-radioberry/blob/archive/rpi4-smi/TODO/RPI4-SMI.md), built and tested on
   `item/rpi4-smi`, abandoned for I2S); the Pi 4 CPU cost with piHPSDR on
   the CPU-clocked buses (the I2S transport takes 13% at 192 ksps); the
   Pi 4 TX block drops on the CPU-clocked buses; fixing the released PIO

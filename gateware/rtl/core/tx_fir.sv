@@ -5,7 +5,7 @@
 // replaces the Hermes-Lite 2 core's FirInterp8_1024.v (James Ahlstrom
 // N2ADR, Phil Harman VK6PH) with the same outputs on the same clocks (the
 // images' build of it: its memories read in two clocks, address and output
-// registered; TODO/2026-11-17-core-takeover.md stage 6a), and its
+// registered; docs/core.md), and its
 // coefficients (coefI8_1024).
 //
 // FirInterp8_1024.v, as here: the input samples are kept in a 128-word
