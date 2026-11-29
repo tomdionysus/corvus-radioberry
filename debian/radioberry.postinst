@@ -12,10 +12,13 @@ if [ "$1" = configure ]; then
         db_stop
     fi
 
-    # The driver loads the image for its board from /usr/lib/firmware.
+    # The driver loads the image for its board from /usr/lib/firmware: the
+    # 10CL025's, or the 10CL016's when the FPGA rejects that one.
     for image in rpi5-pio rpi4-i2s; do
         ln -sfn "/usr/share/radioberry/gateware/$image/CL025/radioberry-$image.rbf" \
             "/usr/lib/firmware/radioberry-$image.rbf"
+        ln -sfn "/usr/share/radioberry/gateware/$image/CL016/radioberry-$image-cl016.rbf" \
+            "/usr/lib/firmware/radioberry-$image-cl016.rbf"
     done
     # Up to release 0.4.1: the Hermes-Lite 2 PIO image.
     if [ -L /usr/lib/firmware/radioberry.rbf ]; then

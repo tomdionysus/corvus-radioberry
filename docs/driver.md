@@ -11,8 +11,8 @@ everything else is shared:
 
 | Board | Link | Gateware image | sysfs `transport` | Details |
 |---|---|---|---|---|
-| Raspberry Pi 4 (BCM2711) | I2S into the PCM block, with DMA | `radioberry-rpi4-i2s.rbf` | `i2s` | [Raspberry Pi 4](rpi4.md) |
-| Raspberry Pi 5 (BCM2712) | RP1 PIO, with DMA | `radioberry-rpi5-pio.rbf` | `rp1-pio` | [Raspberry Pi 5](rpi5.md) |
+| Raspberry Pi 4 (BCM2711) | I2S into the PCM block, with DMA | `radioberry-rpi4-i2s.rbf` (10CL016: `radioberry-rpi4-i2s-cl016.rbf`) | `i2s` | [Raspberry Pi 4](rpi4.md) |
+| Raspberry Pi 5 (BCM2712) | RP1 PIO, with DMA | `radioberry-rpi5-pio.rbf` (10CL016: `radioberry-rpi5-pio-cl016.rbf`) | `rp1-pio` | [Raspberry Pi 5](rpi5.md) |
 
 The driver reports its transport and RX limit in `struct radioberry_info`
 (`transport`, `rx_values_max`); `radioberryd` runs no more receivers than
@@ -51,7 +51,10 @@ itself, so `dtparam=i2s=on` and audio overlays that claim it must be off.
 ## Gateware loading and sysfs
 
 The driver loads the board's image from `/lib/firmware` when it binds, at
-boot, and publishes in `/sys/bus/spi/devices/spi0.0/`:
+boot: the 10CL025 image, and if the FPGA rejects it (nSTATUS or CONF_DONE
+low) the 10CL016 image, which it then keeps using until the module is
+unloaded; the `fpga` parameter below fixes the choice. It publishes in
+`/sys/bus/spi/devices/spi0.0/`:
 
 | Attribute | Meaning |
 |---|---|
@@ -71,6 +74,7 @@ the device gives ENODEV until a reload succeeds.
 | Parameter | Default | Meaning |
 |---|---|---|
 | `load_gateware` | 1 | load the gateware at bind; 0 keeps the FPGA as it is |
+| `fpga` | `auto` | `auto`: the 10CL025 image, then the 10CL016 image if the FPGA rejects it; `cl025` or `cl016`: that image only (for example `options radioberry fpga=cl016` in `/etc/modprobe.d/radioberry.conf`) |
 | `rx_ring_kib` | 512 | RX ring size, KiB, rounded up to a power of two |
 | `tx_ring_kib` | 64 | TX ring size, KiB, rounded up to a power of two |
 | `debug` | 0 | 1: rate-limited diagnostics (each command with its reply, RX resyncs and dropped words per period, RX overruns, TX underruns); 2: every command and receiver-count change without rate limiting |

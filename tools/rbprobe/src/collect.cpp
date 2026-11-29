@@ -49,8 +49,11 @@ public:
         report.root.set("host", host());
         report.root.set("boot", boot());
         report.root.set("driver", driver());
+        // The FPGA type decides which image the driver loads, so it is
+        // collected first; the report keeps its order.
+        Node fpga_node = fpga();
         report.root.set("firmware", firmware());
-        report.root.set("fpga", fpga());
+        report.root.set("fpga", std::move(fpga_node));
         report.root.set("pa", pa());
         report.root.set("software", software());
 
@@ -396,7 +399,9 @@ private:
 
     // ---- firmware -----------------------------------------------------
 
-    // The image the driver loads on this board.
+    // The image the driver loads on this board: the 10CL025's, or the
+    // 10CL016's on a 10CL016 (the driver falls back to it when the FPGA
+    // rejects the first).
     Node firmware() {
         Node n = Node::map();
         const auto wanted = board_family(board_);
@@ -404,8 +409,24 @@ private:
             n.set("path", Node());
             return n;
         }
-        const std::string path = std::string(kFirmwareDir) + std::string(firmware_name(*wanted));
+        const bool on_cl016 = identified_ == FpgaType::k10CL016;
+        const std::string path =
+            std::string(kFirmwareDir) +
+            std::string(firmware_name(*wanted, on_cl016 ? FpgaType::k10CL016 : FpgaType::k10CL025));
         n.set("path", path);
+        if (!on_cl016) {
+            const std::string cl016 =
+                std::string(kFirmwareDir) + std::string(firmware_name(*wanted, FpgaType::k10CL016));
+            Node cl016_node = Node::map();
+            cl016_node.set("path", cl016);
+            const bool cl016_present = src_.exists(cl016);
+            cl016_node.set("present", cl016_present);
+            n.set("cl016", std::move(cl016_node));
+            if (!cl016_present) {
+                add(Severity::kWarning, "firmware.cl016",
+                    cl016 + " is missing; a board with a 10CL016 FPGA cannot be configured");
+            }
+        }
         const auto content = src_.read_file(path);
         n.set("present", content.has_value());
         if (!content) {
@@ -433,6 +454,11 @@ private:
             add(Severity::kBlocker, "firmware.family",
                 "the installed gateware is the " + std::string(to_string(installed_->family)) +
                     " image; this board needs the " + std::string(to_string(*wanted)) + " image");
+        }
+        if (identified_ && installed_->fpga != *identified_) {
+            add(Severity::kBlocker, "firmware.fpga",
+                "the installed gateware is for a " + std::string(to_string(installed_->fpga)) +
+                    " but the FPGA is a " + std::string(to_string(*identified_)));
         }
         return n;
     }
@@ -505,8 +531,9 @@ private:
             std::string content;
             KnownImage image;
         };
-        // This board's own image: it configures only a 10CL025, and with the
-        // driver unloaded the Pi's side of every link pin is an input.
+        // This board's own images, the 10CL025's and the 10CL016's: each
+        // configures only its own FPGA, and with the driver unloaded the Pi's
+        // side of every link pin is an input.
         const auto wanted = board_family(board_);
         std::vector<Candidate> candidates;
         for (auto& [path, content] : candidate_files()) {
@@ -515,6 +542,11 @@ private:
                 candidates.push_back({path, std::move(content), *known});
             }
         }
+        // The 10CL025 image first, as the driver tries it.
+        std::stable_sort(
+            candidates.begin(), candidates.end(), [](const Candidate& a, const Candidate& b) {
+                return a.image.fpga == FpgaType::k10CL025 && b.image.fpga != FpgaType::k10CL025;
+            });
         Node attempts = Node::seq();
         for (const auto& c : candidates) {
             const auto* bytes = reinterpret_cast<const std::uint8_t*>(c.content.data());
@@ -536,8 +568,8 @@ private:
                 "identification found no image for this board in the gateware directories");
         } else if (!identified_) {
             add(Severity::kBlocker, "fpga.identify",
-                "this board's image did not configure the FPGA: it needs a 10CL025; check the "
-                "board and its power");
+                "none of this board's images configured the FPGA (a 10CL025 or 10CL016); check "
+                "the board and its power");
         }
         return n;
     }
@@ -585,11 +617,6 @@ private:
             add(Severity::kInfo, "fpga.type",
                 loaded_ ? "FPGA type not known: the driver is loaded but not bound"
                         : "FPGA type not known: run rbprobe --identify with the driver unloaded");
-        }
-        if (identified_ && installed_ && installed_->fpga != *identified_) {
-            add(Severity::kBlocker, "firmware.fpga",
-                "the installed gateware is for a " + std::string(to_string(installed_->fpga)) +
-                    " but the FPGA is a " + std::string(to_string(*identified_)));
         }
         return n;
     }

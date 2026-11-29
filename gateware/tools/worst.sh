@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
 # Prints the worst setup and hold slack of every clock of a built project:
-#   tools/worst.sh PROJECT
+#   tools/worst.sh PROJECT          a 10CL025 build
+#   tools/worst.sh PROJECT-cl016    its 10CL016 build (FPGA=CL016 tools/build.sh)
 # For a project with an AD9866 TX bus it also prints each TX pin's setup
 # slack under the strict constraint (slow model) and its hold slack under
 # the datasheet's 1.5 ns hold (fast model; the project's constraints take
@@ -12,11 +13,12 @@
 # findings 1.3, 1.4) and does not fail anything.
 set -eu
 top=$(cd "$(dirname "$0")/.." && pwd)
-p=$1
-w="$top/build/work-$p"
+name=$1
+p=${name%-cl016}
+w="$top/build/work-$name"
 rm -f "$w/worst.txt" "$w/worst-hold.txt" "$w/worst-txbus.txt" "$w/worst-txbus-hold.txt"
 docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$top:/src" \
-    -w "/src/build/work-$p" radioberry-quartus:23.1std.1 quartus_sta -t /src/tools/quartus/worst.tcl "$p" >/dev/null 2>&1
+    -w "/src/build/work-$name" radioberry-quartus:23.1std.1 quartus_sta -t /src/tools/quartus/worst.tcl "$p" >/dev/null 2>&1
 
 # The report's path rows: "; slack ; from ; to ; launch clock ; latch clock ;".
 # Prints the worst row of each latch clock, in the order the clocks appear.

@@ -14,9 +14,12 @@ can run. The daemon logs to `journalctl -u radioberry`.
 
 ## The gateware does not load
 
-`rbprobe` reports CONF_DONE low, or the kernel log says the image "is
-built for a 10CL025 FPGA": the gateware is for the 10CL025 only. Read the
-chip's marking; a board with a 10CL016 is not supported yet.
+The driver loads the 10CL025 image and, if the FPGA rejects it, the
+10CL016 image; the kernel log names the one that configured. If both are
+rejected ("the FPGA did not take the gateware" or "nSTATUS went low"),
+check that the chip's marking starts `10CL025` or `10CL016`, that both
+images are in `/lib/firmware` (`rbprobe` reports a missing one), and the
+board's power.
 
 On a Raspberry Pi 4, "the PCM block is enabled for audio" in the kernel
 log means `dtparam=i2s=on` or an audio overlay is in `config.txt`: remove

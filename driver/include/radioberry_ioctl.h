@@ -38,7 +38,7 @@
 /* Byte 1 of a command is Hermes-Lite 2 C0: address << 1 | PTT. */
 #define RADIOBERRY_CMD_PTT (1u << 0)
 
-#define RADIOBERRY_FPGA_CL016 1 /* no image is built for it */
+#define RADIOBERRY_FPGA_CL016 1
 #define RADIOBERRY_FPGA_CL025 2
 
 struct radioberry_info {

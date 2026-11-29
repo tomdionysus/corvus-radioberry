@@ -39,7 +39,8 @@ item is removed from here and recorded at the top of
   module. Users install the Debian packages (the module through DKMS,
   built by [tools/build-deb.sh](../tools/build-deb.sh)); `cmake --install`
   is for development only.
-- Gateware: one image per board, 10CL025 only, built from `gateware/`
+- Gateware: one image per board for each FPGA (10CL025; 10CL016 with four
+  receivers, `FPGA=CL016 tools/build.sh`), built from `gateware/`
   with Quartus Prime Lite 23.1std.1 in Docker on an x86-64 machine, one
   build at a time; bitfiles are committed and the Pi only installs them.
   The radio core is `gateware/rtl/core/` (`rbv_core.sv` and its blocks,
@@ -55,8 +56,12 @@ item is removed from here and recorded at the top of
   toolchain session (Miach). The radio never appears as a sound card.
 - The driver picks its transport from the SoC: Pi 5 PIO with `rpi5-pio`,
   Pi 4 I2S with `rpi4-i2s`. One overlay, `dtoverlay=radioberry`, on both.
-- CL016: not supported; a variant only if someone with the board will
-  test it (README roadmap).
+- CL016 (board owner, 2026-11-29): six receivers (the receive filter's
+  sample memories split by depth, `FIR_MAX_DEPTH 256`), images for both boards;
+  the driver loads the 10CL025 image and falls back to the 10CL016 image
+  when the FPGA rejects it; an external tester builds from the branch. The
+  CL016 ships with its AD9866 TX timing miss documented (board owner,
+  2026-11-08).
 - The daemon assumes nothing about the image: gateware details (FIFO
   sizes, latencies) belong to the gateware and the driver.
 - No transmit test without the board owner's explicit permission for that
@@ -148,7 +153,12 @@ item is removed from here and recorded at the top of
       be the receiver-count change landing in the first period.
 - [ ] Optional: a lock-phase status bit in the I2S image, so each TX
       stream's realign is attributable (explanation now inferred).
-- [ ] A CL016 variant, if someone with a CL016 board will test it.
+- [ ] CL016 variant, branch `item/cl016`: images for both boards (six
+      receivers, three seeds each), the driver's fallback, packaging and
+      `rbprobe`. Acceptance, by the external tester on a CL016 board: the
+      driver logs the CL016 image configured, `rbprobe` exits 0, and FT8
+      receive decodes; transmit only after that, with a separate
+      go-ahead. Record: [gateware/docs/cl016.md](../gateware/docs/cl016.md).
 
 ## 3. Kernel driver remainder (`driver/`)
 

@@ -37,6 +37,8 @@ public:
 // Gateware stand-ins: short contents with a matching test catalog.
 inline const std::string kPi5Image = "fake rpi5-pio gateware";
 inline const std::string kPi4Image = "fake rpi4-i2s gateware";
+inline const std::string kPi5Cl016Image = "fake rpi5-pio CL016 gateware";
+inline const std::string kPi4Cl016Image = "fake rpi4-i2s CL016 gateware";
 inline const std::string kOriginalImage = "fake original rpi-4 CL016 gateware";
 
 std::span<const KnownImage> test_catalog();

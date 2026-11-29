@@ -338,7 +338,14 @@ TEST_CASE("driver-reported identity: CL016, odd values, mismatch", "[collect]") 
     CHECK(str(r, "fpga.type") == "10CL016");
     CHECK(r.root.at("fpga.gateware.receivers")->is_null());
     CHECK(r.root.at("fpga.gateware.transmitters")->is_null());
-    // The installed image is for a CL025.
+    // On a 10CL016 the driver loads the 10CL016 image, and that is checked.
+    CHECK(str(r, "firmware.path") == "/lib/firmware/radioberry-rpi5-pio-cl016.rbf");
+    CHECK(str(r, "firmware.fpga") == "10CL016");
+    CHECK(r.root.at("firmware.cl016") == nullptr);
+    CHECK_FALSE(has_id(r, "firmware.fpga"));
+    // A 10CL025 image in its place is the wrong one.
+    pi.files["/lib/firmware/radioberry-rpi5-pio-cl016.rbf"] = kPi5Image;
+    r = collect(pi, test_options());
     CHECK(has(r, "firmware.fpga", Severity::kBlocker));
 
     pi.files["/sys/bus/spi/devices/spi0.0/fpga_type"] = "unknown\n";
@@ -369,13 +376,49 @@ TEST_CASE("identify on a Pi 4 tries the Pi 4 image", "[collect]") {
     CHECK(str(r, "firmware.path") == "/lib/firmware/radioberry-rpi4-i2s.rbf");
 }
 
-TEST_CASE("identify reports when the board's image does not configure the FPGA", "[collect]") {
+TEST_CASE("identify reports when none of the board's images configures the FPGA", "[collect]") {
     FakeSource pi = development_pi();
     pi.configure = nullptr;
     const Report r = collect(pi, test_options(true));
-    CHECK(pi.configure_calls == 1);
+    // The 10CL025 image, then the 10CL016 image.
+    CHECK(pi.configure_calls == 2);
+    const auto& attempts = r.root.at("fpga.identify.attempts")->items();
+    REQUIRE(attempts.size() == 2);
+    CHECK(attempts[0].find("fpga")->as_string() == "10CL025");
+    CHECK(attempts[1].find("fpga")->as_string() == "10CL016");
     CHECK(r.root.at("fpga.type")->is_null());
     CHECK(has(r, "fpga.identify", Severity::kBlocker));
+}
+
+TEST_CASE("identify on a 10CL016 board falls back to the 10CL016 image", "[collect]") {
+    FakeSource pi = development_pi();
+    pi.configure = [](std::span<const std::uint8_t> image) {
+        const std::string content(reinterpret_cast<const char*>(image.data()), image.size());
+        return content == kPi5Cl016Image ? ConfigResult{} : ConfigResult{ConfigError::kConfDoneLow};
+    };
+    const Report r = collect(pi, test_options(true));
+    CHECK(pi.configure_calls == 2);
+    CHECK(str(r, "fpga.type") == "10CL016");
+    CHECK(str(r, "fpga.type_source") == "identify");
+    CHECK(r.root.at("fpga.identify.attempts")->items()[1].find("image")->as_string() ==
+          "/srv/gateware/rpi5-pio/CL016/radioberry-rpi5-pio-cl016.rbf");
+    // The driver will load the 10CL016 image: that is the one checked.
+    CHECK(str(r, "firmware.path") == "/lib/firmware/radioberry-rpi5-pio-cl016.rbf");
+    CHECK(has(r, "firmware.missing", Severity::kBlocker));
+}
+
+TEST_CASE("a missing 10CL016 image is a warning on a 10CL025 board", "[collect]") {
+    FakeSource pi = working_pi();
+    Report r = collect(pi, test_options());
+    CHECK(str(r, "firmware.cl016.path") == "/lib/firmware/radioberry-rpi5-pio-cl016.rbf");
+    CHECK(flag(r, "firmware.cl016.present"));
+    CHECK_FALSE(has_id(r, "firmware.cl016"));
+
+    pi.files.erase("/lib/firmware/radioberry-rpi5-pio-cl016.rbf");
+    r = collect(pi, test_options());
+    CHECK_FALSE(flag(r, "firmware.cl016.present"));
+    CHECK(has(r, "firmware.cl016", Severity::kWarning));
+    CHECK(r.radio_can_run());
 }
 
 TEST_CASE("on another board there is no image to identify with or to check", "[collect]") {
@@ -424,7 +467,8 @@ TEST_CASE("identify deduplicates identical images", "[collect]") {
     pi.files["/srv/gateware/copy.rbf"] = kPi5Image;
     pi.configure = nullptr;
     collect(pi, test_options(true));
-    CHECK(pi.configure_calls == 1);
+    // Three copies of the 10CL025 image tried once, then the 10CL016 image.
+    CHECK(pi.configure_calls == 2);
 }
 
 TEST_CASE("an original RadioBerry image in the driver's place is unusable", "[collect]") {

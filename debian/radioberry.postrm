@@ -4,7 +4,8 @@ set -e
 
 case "$1" in
     remove | purge)
-        for f in radioberry-rpi4-i2s.rbf radioberry-rpi5-pio.rbf; do
+        for f in radioberry-rpi4-i2s.rbf radioberry-rpi5-pio.rbf \
+            radioberry-rpi4-i2s-cl016.rbf radioberry-rpi5-pio-cl016.rbf; do
             if [ -L "/usr/lib/firmware/$f" ]; then
                 rm -f "/usr/lib/firmware/$f"
             fi

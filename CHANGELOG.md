@@ -5,6 +5,14 @@ packages carry the same number.
 
 ## Unreleased
 
+- Gateware for the 10CL016, untested on hardware: an image for each board
+  with six receivers, the receive filter's sample memories split by depth
+  to fit its memory blocks. The driver loads the 10CL025 image and, when the
+  FPGA rejects it, the 10CL016 image; the packages install and link both.
+  `rbprobe` knows both images and `--identify` tries both. On the 10CL016
+  the AD9866 transmit bus misses its setup timing
+  ([CL016](gateware/docs/cl016.md)).
+
 - `rbprobe` and the install report an install of the original RadioBerry
   software as a blocker, naming each of its files found: its loaded
   driver, its module in any kernel, its overlay, its unit (which overrides

@@ -76,6 +76,18 @@ static bool load_gateware = true;
 module_param(load_gateware, bool, 0444);
 MODULE_PARM_DESC(load_gateware, "Load the gateware into the FPGA on probe (default 1)");
 
+/* The FPGA, and so the image: rb_fpga_names[] are the fpga parameter's values. */
+enum rb_fpga { RB_FPGA_AUTO, RB_FPGA_CL025, RB_FPGA_CL016 };
+static const char *const rb_fpga_names[] = {
+	[RB_FPGA_AUTO] = "auto",
+	[RB_FPGA_CL025] = "cl025",
+	[RB_FPGA_CL016] = "cl016",
+};
+
+static char *fpga = "auto";
+module_param(fpga, charp, 0444);
+MODULE_PARM_DESC(fpga, "auto (the 10CL025 image, then the 10CL016 image), cl025 or cl016");
+
 static unsigned int rx_clkdiv = RB_RX_CLKDIV_DEFAULT;
 module_param(rx_clkdiv, uint, 0444);
 MODULE_PARM_DESC(rx_clkdiv, "RX state machine clock divider (default 2)");
@@ -147,7 +159,8 @@ struct rb_transport {
 	 */
 	void (*rx_pause)(struct rb_dev *rb);
 	void (*rx_resume)(struct rb_dev *rb);
-	const char *firmware;
+	const char *firmware;	    /* the 10CL025 image */
+	const char *firmware_cl016; /* the 10CL016 image, tried when the FPGA rejects it */
 	u8 caps_transport; /* the link its image's CAPS register reports */
 };
 
@@ -157,6 +170,11 @@ struct rb_dev {
 	const struct rb_transport *tp;
 	struct gpio_desc *nconfig, *dclk, *data, *conf_done, *nstatus;
 	struct rb_identity id;
+	/*
+	 * Which image to load: the fpga parameter, and under auto, once an
+	 * image has configured, the FPGA that took it.
+	 */
+	enum rb_fpga fpga;
 
 	struct mutex cmd_lock; /* SPI commands */
 	bool ptt;
@@ -357,7 +375,13 @@ static int rb_wait_nstatus(struct rb_dev *rb, int level, unsigned int timeout_us
 	return -ETIMEDOUT;
 }
 
-static int rb_configure_fpga(struct rb_dev *rb, const u8 *image, size_t size)
+/*
+ * Loads an image through passive serial. -ENOEXEC: the FPGA rejected it
+ * (nSTATUS low or CONF_DONE low after the data, as a 10CL016 does with a
+ * 10CL025 image and the reverse); reported only if !quiet. -EIO: the
+ * configuration lines misbehaved.
+ */
+static int rb_configure_fpga(struct rb_dev *rb, const u8 *image, size_t size, bool quiet)
 {
 	size_t i;
 	int bit;
@@ -384,19 +408,27 @@ static int rb_configure_fpga(struct rb_dev *rb, const u8 *image, size_t size)
 			gpiod_set_value_cansleep(rb->dclk, 1);
 			gpiod_set_value_cansleep(rb->dclk, 0);
 		}
-		if ((i & 0xfff) == 0xfff)
+		if ((i & 0xfff) == 0xfff) {
+			/*
+			 * An FPGA that rejects the image (another device's ID,
+			 * a CRC error) pulls nSTATUS low at once: stop there.
+			 */
+			if (!gpiod_get_value_cansleep(rb->nstatus))
+				break;
 			cond_resched();
+		}
 	}
 	gpiod_set_value_cansleep(rb->data, 0);
 
 	if (!gpiod_get_value_cansleep(rb->nstatus)) {
-		dev_err(rb->dev, "nSTATUS went low: the FPGA rejected the gateware\n");
-		return -EIO;
+		if (!quiet)
+			dev_err(rb->dev, "nSTATUS went low: the FPGA rejected the gateware\n");
+		return -ENOEXEC;
 	}
 	if (!gpiod_get_value_cansleep(rb->conf_done)) {
-		dev_err(rb->dev, "CONF_DONE stayed low: %s is built for a 10CL025 FPGA\n",
-			rb->tp->firmware);
-		return -EIO;
+		if (!quiet)
+			dev_err(rb->dev, "CONF_DONE stayed low: the FPGA did not take the gateware\n");
+		return -ENOEXEC;
 	}
 	for (i = 0; i < 64; i++) {
 		gpiod_set_value_cansleep(rb->dclk, 1);
@@ -405,9 +437,8 @@ static int rb_configure_fpga(struct rb_dev *rb, const u8 *image, size_t size)
 	return 0;
 }
 
-static int rb_load_gateware(struct rb_dev *rb)
+static int rb_load_image(struct rb_dev *rb, const char *name, bool quiet)
 {
-	const char *name = rb->tp->firmware;
 	const struct firmware *fw;
 	int ret;
 
@@ -416,10 +447,54 @@ static int rb_load_gateware(struct rb_dev *rb)
 		dev_err(rb->dev, "cannot load /lib/firmware/%s: %d\n", name, ret);
 		return ret;
 	}
-	ret = rb_configure_fpga(rb, fw->data, fw->size);
+	ret = rb_configure_fpga(rb, fw->data, fw->size, quiet);
 	if (!ret)
 		dev_info(rb->dev, "gateware %s configured (%zu bytes)\n", name, fw->size);
 	release_firmware(fw);
+	return ret;
+}
+
+/* The image for rb->fpga; under auto, the 10CL025 image, tried first. */
+static const char *rb_image_name(const struct rb_dev *rb)
+{
+	return rb->fpga == RB_FPGA_CL016 ? rb->tp->firmware_cl016 : rb->tp->firmware;
+}
+
+/*
+ * Under auto, neither FPGA takes the other's image: the 10CL025 image
+ * first, the 10CL016 image if it is rejected, and from then on the one that
+ * configured.
+ */
+static int rb_load_for_fpga(struct rb_dev *rb)
+{
+	int ret;
+
+	switch (rb->fpga) {
+	case RB_FPGA_CL025:
+	case RB_FPGA_CL016:
+		return rb_load_image(rb, rb_image_name(rb), false);
+	case RB_FPGA_AUTO:
+		break;
+	}
+	ret = rb_load_image(rb, rb->tp->firmware, true);
+	if (!ret) {
+		rb->fpga = RB_FPGA_CL025;
+		return 0;
+	}
+	if (ret != -ENOEXEC)
+		return ret;
+	dev_info(rb->dev, "the FPGA rejected %s; trying %s for a 10CL016\n", rb->tp->firmware,
+		 rb->tp->firmware_cl016);
+	ret = rb_load_image(rb, rb->tp->firmware_cl016, false);
+	if (!ret)
+		rb->fpga = RB_FPGA_CL016;
+	return ret;
+}
+
+static int rb_load_gateware(struct rb_dev *rb)
+{
+	int ret = rb_load_for_fpga(rb);
+
 	/*
 	 * The image starts with its registers cleared: identify it again and
 	 * send it the flags and CONTROL afresh.
@@ -984,6 +1059,8 @@ static void rb_pio_rx_resume(struct rb_dev *rb)
 
 #define RB_I2S_FIRMWARE "radioberry-rpi4-i2s.rbf"
 #define RB_PIO_FIRMWARE "radioberry-rpi5-pio.rbf"
+#define RB_I2S_FIRMWARE_CL016 "radioberry-rpi4-i2s-cl016.rbf"
+#define RB_PIO_FIRMWARE_CL016 "radioberry-rpi5-pio-cl016.rbf"
 #define RB_I2S_PERIODS 16
 #define RB_I2S_MAX_PERIOD 4096 /* words */
 #define RB_I2S_TX_LEAD 4	   /* TX periods kept filled ahead of the DMA, about 8 ms */
@@ -1058,7 +1135,7 @@ static int rb_identify(struct rb_dev *rb, u8 status)
 	if (id != RB_ID_RBV3 || RB_CAPS_TRANSPORT(caps) != rb->tp->caps_transport) {
 		dev_err_ratelimited(rb->dev,
 				    "%s is not the image for this board: id 0x%08x caps 0x%08x\n",
-				    rb->tp->firmware, id, caps);
+				    rb_image_name(rb), id, caps);
 		return 0;
 	}
 	memset(rb->reply, 0, sizeof(rb->reply));
@@ -1645,6 +1722,7 @@ static const struct rb_transport rb_i2s_transport = {
 	.rx_pause = rb_i2s_rx_pause,
 	.rx_resume = rb_i2s_rx_resume,
 	.firmware = RB_I2S_FIRMWARE,
+	.firmware_cl016 = RB_I2S_FIRMWARE_CL016,
 	.caps_transport = RB_CAPS_TRANSPORT_I2S,
 };
 
@@ -1656,6 +1734,7 @@ static const struct rb_transport rb_pio_transport = {
 	.rx_pause = rb_pio_rx_pause,
 	.rx_resume = rb_pio_rx_resume,
 	.firmware = RB_PIO_FIRMWARE,
+	.firmware_cl016 = RB_PIO_FIRMWARE_CL016,
 	.caps_transport = RB_CAPS_TRANSPORT_PIO,
 };
 
@@ -2304,6 +2383,10 @@ static int rb_probe(struct spi_device *spi)
 	if (!rb->tp)
 		return dev_err_probe(rb->dev, -ENODEV,
 				     "not a Raspberry Pi 4 or 5 (BCM2711 or BCM2712)\n");
+	ret = sysfs_match_string(rb_fpga_names, fpga);
+	if (ret < 0)
+		return dev_err_probe(rb->dev, -EINVAL, "fpga=%s: use auto, cl025 or cl016\n", fpga);
+	rb->fpga = ret;
 	rb_stream_reset(&rb->rx);
 	rb_stream_reset(&rb->tx);
 	mutex_init(&rb->cmd_lock);

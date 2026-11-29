@@ -10,9 +10,9 @@
 
 namespace radioberry {
 
-// What a gateware image is. This project's two images, one per board, and
-// the original RadioBerry software's images, which are recognised only to
-// say that they do not work with this driver.
+// What a gateware image is. This project's images, one per board for each
+// FPGA, and the original RadioBerry software's images, which are recognised
+// only to say that they do not work with this driver.
 enum class GatewareFamily { kRpi5Pio, kRpi4I2s, kOriginalRpi5, kOriginalRpi4 };
 
 enum class FpgaType { k10CL016, k10CL025 };
@@ -34,8 +34,9 @@ std::optional<KnownImage> find_known_image(std::string_view sha256);
 // The family of the image the driver loads on this board, if any.
 std::optional<GatewareFamily> board_family(Board board);
 
-// The file the driver loads on this board: radioberry-<family>.rbf.
-std::string_view firmware_name(GatewareFamily family);
+// The file the driver loads on this board: radioberry-<family>.rbf for a
+// 10CL025, radioberry-<family>-cl016.rbf for a 10CL016.
+std::string_view firmware_name(GatewareFamily family, FpgaType fpga = FpgaType::k10CL025);
 
 std::string_view to_string(GatewareFamily family);
 std::string_view to_string(FpgaType fpga);

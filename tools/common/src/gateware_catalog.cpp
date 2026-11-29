@@ -10,11 +10,17 @@ constexpr std::string_view kThis = "this project (gateware/docs/provenance.md)";
 constexpr std::string_view kOriginal = "Radioberry-2.x radioberry@rpi5 (269e402), gateware 73.3";
 
 // RB_IMAGE_*: from the committed images, by tools/common/CMakeLists.txt.
-constexpr std::array<KnownImage, 5> kImages = {{
+constexpr std::array<KnownImage, 7> kImages = {{
     {RB_IMAGE_RPI5_PIO_SHA256, GatewareFamily::kRpi5Pio, FpgaType::k10CL025, RB_IMAGE_RPI5_PIO_SIZE,
      "gateware/images/rpi5-pio/CL025/radioberry-rpi5-pio.rbf", kThis},
     {RB_IMAGE_RPI4_I2S_SHA256, GatewareFamily::kRpi4I2s, FpgaType::k10CL025, RB_IMAGE_RPI4_I2S_SIZE,
      "gateware/images/rpi4-i2s/CL025/radioberry-rpi4-i2s.rbf", kThis},
+    {RB_IMAGE_RPI5_PIO_CL016_SHA256, GatewareFamily::kRpi5Pio, FpgaType::k10CL016,
+     RB_IMAGE_RPI5_PIO_CL016_SIZE, "gateware/images/rpi5-pio/CL016/radioberry-rpi5-pio-cl016.rbf",
+     kThis},
+    {RB_IMAGE_RPI4_I2S_CL016_SHA256, GatewareFamily::kRpi4I2s, FpgaType::k10CL016,
+     RB_IMAGE_RPI4_I2S_CL016_SIZE, "gateware/images/rpi4-i2s/CL016/radioberry-rpi4-i2s-cl016.rbf",
+     kThis},
     {"fe6a4e8acb67fbf80aa679affc8f2e0e0abe15908938cb2aed10804b461105cd",
      GatewareFamily::kOriginalRpi5, FpgaType::k10CL025, 334915,
      "SBC/rpi-5/archive/releases/dev/CL025/radioberry.rbf", kOriginal},
@@ -51,12 +57,13 @@ std::optional<GatewareFamily> board_family(Board board) {
     return std::nullopt;
 }
 
-std::string_view firmware_name(GatewareFamily family) {
+std::string_view firmware_name(GatewareFamily family, FpgaType fpga) {
+    const bool cl016 = fpga == FpgaType::k10CL016;
     switch (family) {
         case GatewareFamily::kRpi5Pio:
-            return "radioberry-rpi5-pio.rbf";
+            return cl016 ? "radioberry-rpi5-pio-cl016.rbf" : "radioberry-rpi5-pio.rbf";
         case GatewareFamily::kRpi4I2s:
-            return "radioberry-rpi4-i2s.rbf";
+            return cl016 ? "radioberry-rpi4-i2s-cl016.rbf" : "radioberry-rpi4-i2s.rbf";
         case GatewareFamily::kOriginalRpi5:
         case GatewareFamily::kOriginalRpi4:
             break;

@@ -12,8 +12,14 @@ target_link_libraries(radioberry_common PUBLIC radioberry_abi)
 
 # This project's gateware images, recognised by hash: taken from the
 # committed bitfiles at configure time, so a new build needs no code change.
-foreach(_image IN ITEMS rpi5-pio rpi4-i2s)
-    set(_file ${PROJECT_SOURCE_DIR}/gateware/images/${_image}/CL025/radioberry-${_image}.rbf)
+foreach(_image IN ITEMS rpi5-pio rpi4-i2s rpi5-pio-cl016 rpi4-i2s-cl016)
+    string(REGEX REPLACE "-cl016$" "" _board ${_image})
+    if(_image MATCHES "-cl016$")
+        set(_fpga CL016)
+    else()
+        set(_fpga CL025)
+    endif()
+    set(_file ${PROJECT_SOURCE_DIR}/gateware/images/${_board}/${_fpga}/radioberry-${_image}.rbf)
     file(SHA256 ${_file} _hash)
     file(SIZE ${_file} _size)
     string(TOUPPER ${_image} _name)

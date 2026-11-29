@@ -42,7 +42,7 @@ Each component's README describes building it on its own:
 |---|---|
 | kernel module | `/lib/modules/$(uname -r)/updates/radioberry.ko` (then `depmod`) |
 | overlay | `/boot/firmware/overlays/radioberry.dtbo` |
-| gateware images | `/lib/firmware/radioberry-rpi5-pio.rbf` and `radioberry-rpi4-i2s.rbf`, and `/usr/local/share/radioberry/gateware/<image>/CL025/` |
+| gateware images | `/lib/firmware/radioberry-rpi5-pio.rbf`, `radioberry-rpi4-i2s.rbf` and their `-cl016` twins, and `/usr/local/share/radioberry/gateware/<image>/CL025/` and `CL016/` |
 | ABI header | `/usr/local/include/radioberry_ioctl.h` |
 | `rbprobe`, `rbcat`, `rbctl`, `p1probe`, `p2probe` | `/usr/local/bin/` |
 | `radioberryd` | `/usr/local/sbin/` |

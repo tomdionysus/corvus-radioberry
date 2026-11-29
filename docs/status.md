@@ -9,7 +9,7 @@
 | `radioberryd`, Protocol 2 | `daemon/` | yes | Receive and transmit; FT8 contacts with piHPSDR and WSJT-X; no wideband, diversity, PureSignal or radio-side CW keyer |
 | `radioberry.service` | `daemon/` | yes | Unprivileged, options in `/etc/radioberry/config.yaml`, logs to the journal |
 | Gateware for the 10CL025 | `gateware/` | yes | One image per board, built from source |
-| Gateware for the 10CL016 | `gateware/` | no | Not built; wanted, if someone with a CL016 board will test it |
+| Gateware for the 10CL016 | `gateware/` | no | One image per board, six receivers; untested on hardware; the AD9866 transmit bus misses timing ([CL016](../gateware/docs/cl016.md)) |
 | Platform probe `rbprobe` | `tools/rbprobe/` | yes | Host, boot, driver, gateware, FPGA, PA board and daemon state; text, JSON or YAML |
 | Stream tool `rbcat` | `tools/rbcat/` | yes | Receive streams and measurements without the daemon |
 | Command tool `rbctl` | `tools/rbctl/` | yes | Single gateware commands; anything that can transmit needs `--allow-tx` |

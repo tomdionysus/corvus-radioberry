@@ -56,7 +56,7 @@ The install does the following:
 | What | Where |
 |---|---|
 | kernel module, built by DKMS for each installed kernel | `/lib/modules/<kernel>/updates/dkms/radioberry.ko.xz` |
-| gateware images | `/usr/share/radioberry/gateware/<image>/CL025/`, linked as `/usr/lib/firmware/radioberry-rpi5-pio.rbf` and `radioberry-rpi4-i2s.rbf` |
+| gateware images | `/usr/share/radioberry/gateware/<image>/CL025/` and `CL016/`, linked as `/usr/lib/firmware/radioberry-rpi5-pio.rbf`, `radioberry-rpi4-i2s.rbf`, `radioberry-rpi5-pio-cl016.rbf` and `radioberry-rpi4-i2s-cl016.rbf` |
 | overlay | copied from `/usr/share/radioberry/overlays/` to `/boot/firmware/overlays/radioberry.dtbo` |
 | tools | `/usr/bin/` |
 | `radioberryd` | `/usr/sbin/` |

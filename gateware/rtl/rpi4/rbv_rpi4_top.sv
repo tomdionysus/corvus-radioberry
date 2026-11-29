@@ -35,7 +35,7 @@
 //   00 ID        ro  0x52425633 ("RBV3")
 //   01 VERSION   ro  major in 31..16, minor in 15..0
 //   02 CAPS      ro  3..0 receivers, 4 transmit available, 11..8 transport
-//                    (1 = I2S), 15..12 FPGA (2 = 10CL025)
+//                    (1 = I2S), 15..12 FPGA (1 = 10CL016, 2 = 10CL025)
 //   03 STATUS    rw  0 PLL locked, 1 AD9866 set up, 2 radio running,
 //                    3 I2S enabled, 4 receive FIFO was full, 5 ADC hit full
 //                    scale, 6 a frame had a bad CRC; write 1s to clear 4..6
@@ -77,6 +77,8 @@
 module rbv_rpi4_top #(
     parameter bit TX = 1'b0,
     parameter int NR = 6,
+    parameter int FPGA = 2,                   // CAPS 15..12: 1 = 10CL016, 2 = 10CL025
+    parameter int FIR_MAX_DEPTH = 0,          // 256: receive filter memories split by depth
     parameter int RESET_CYCLES = 4096,
     parameter int LOCK_CYCLES  = 131072,
     parameter int KEY_WD_CYCLES = 76800000,   // about a second at 76.8 MHz
@@ -114,7 +116,8 @@ module rbv_rpi4_top #(
     localparam logic [31:0] VERSION = 32'h0001_0001;
     localparam logic [3:0]  NR4     = NR;
     localparam logic        TX1     = TX;
-    localparam logic [31:0] CAPS    = {16'd0, 4'd2, 4'd1, 3'd0, TX1, NR4};
+    localparam logic [3:0]  FPGA4   = FPGA;
+    localparam logic [31:0] CAPS    = {16'd0, FPGA4, 4'd1, 3'd0, TX1, NR4};
 
     assign ad_mode = 1'b1;
 
@@ -444,7 +447,7 @@ module rbv_rpi4_top #(
     assign tx_power = TX && run_s[1] && !lb_s[1] &&
                       (ptt_s[1] || key_s[1] || jptt_s[1] || core_tx_on);
 
-    rbv_core #(.NR(NR)) radio_i (
+    rbv_core #(.NR(NR), .FIR_MAX_DEPTH(FIR_MAX_DEPTH)) radio_i (
         .clk(clk), .clk_2x(clk_2x),
         .rst_channels(rst_channels | rst_r | !run_s[1]), .rst_all(rst_r | !run_s[1]),
         .rst_nco(1'b0), .run(TX && run_s[1]), .qmsec_pulse(qmsec_pulse),

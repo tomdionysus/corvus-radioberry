@@ -2,7 +2,9 @@
 
 For a Raspberry Pi 4 or 5 running Raspberry Pi OS (Debian 13 trixie,
 64-bit) with a RadioBerry fitted whose FPGA is a 10CL025 (the chip's
-marking starts `10CL025`). If the original RadioBerry software was
+marking starts `10CL025`) or a 10CL016 (untested,
+[CL016](../gateware/docs/cl016.md)); the driver picks the image for the
+FPGA. If the original RadioBerry software was
 installed, [remove it first](original-software.md).
 
 ## 1. Install

@@ -4,7 +4,9 @@
   (Debian 13 trixie, 64-bit) with a 6.12 or 6.18 kernel; the tested
   kernels are in [Kernels](kernels.md).
 - RadioBerry 2.x HAT with the Intel Cyclone 10 LP 10CL025 FPGA (the chip
-  is marked `10CL025YE144C8G`): AD9866 front end, 0 to 30 MHz.
+  is marked `10CL025YE144C8G`): AD9866 front end, 0 to 30 MHz. A board with
+  the 10CL016 (`10CL016YE144C8G`) gets its own image, also with six
+  receivers, untested on hardware ([CL016](../gateware/docs/cl016.md)).
 - Optional: the AURSINC "RadioBerry Preamp Board V2" (PCB marked PA5W V2)
   stacked on the RadioBerry, 1.5 to 3.5 W output ([PA5W V2](pa.md)).
 

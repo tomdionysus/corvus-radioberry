@@ -16,7 +16,8 @@ Exit status: 0 the radio can run, 1 it cannot (each blocker is listed
 under `findings`), 2 a usage error.
 
 `rbprobe --identify` checks the FPGA by loading this board's gateware
-image: it configures only a 10CL025. It reprograms the FPGA, so it refuses
+images, the 10CL025's and then the 10CL016's: each configures only its
+own FPGA. It reprograms the FPGA, so it refuses
 to run while the driver is loaded. It looks for `.rbf` files in
 `/usr/local/share/radioberry/gateware`, `/usr/share/radioberry/gateware`
 and `/lib/firmware`; `--gateware-dir` replaces that list. Images are
