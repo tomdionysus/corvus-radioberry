@@ -3,6 +3,20 @@
 Newest first. Each entry gives the date, what was done, its acceptance
 result, and where it lives.
 
+- 2026-12-01: Release 0.8.0 (develop `8dc037a`, main `e25e1e4`, tag
+  `v0.8.0`; squash of item/cl016, item/docs and
+  item/postinst-kernel-check). 10CL016 images for both boards (seed 3:
+  rpi5-pio-cl016 0d62bd91, rpi4-i2s-cl016 9b693eaa, rebuilt
+  byte-identical at the release head; 10CL025 images unchanged), the
+  driver's fallback and `fpga` parameter, the install's kernel check, the
+  documentation rationalised. No release gate, by the board owner's
+  decision. Acceptance: full CI on a cluster Pi 5 (all checks, six
+  Verilator testbenches, coverage 100% of lines; it found the simulation
+  stand-in missing `FIR_MAX_DEPTH`, fixed); packages built from the tag,
+  published by the board owner and served unchanged; GitHub CI and
+  CodeQL green on main; the Pi 4 upgraded from the live repository: the
+  10CL025 image configured, `rbprobe` exits 0, FT8 decodes over
+  Protocol 1 and 2.
 - 2026-11-30: The install says when no driver was built for the running
   kernel (merged from item/postinst-kernel-check into 0.8.0 by the board
   owner's decision, without the packaged install test on a kernel DKMS
