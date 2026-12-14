@@ -44,16 +44,19 @@
 #                           every clock
 #   tools/sim.sh corecmp [REV [CLOCKS]]
 #                           rtl/core/rbv_core.sv against the Hermes-Lite 2
-#                           based core top at REV (default b8b7fc9), the
+#                           based core top at REV (default
+#                           archive/core-hl2-last), the
 #                           driver's command translation between, every
 #                           output on every clock
 #   tools/sim.sh radioeq [REV [CLOCKS [TOL]]]
 #                           the Hermes-Lite 2 based core top at revision
-#                           NEW (default b8b7fc9) against its version at
+#                           NEW (default archive/core-hl2-last) against
+#                           its version at
 #                           git revision REV, every output on every clock;
 #                           CLOCKS for each receive rate (default 120000);
 #                           receive words within TOL (24-bit units);
-#                           REF_PRUNED=1 for a REV from 19c1441 on;
+#                           REF_PRUNED=1 for a REV from
+#                           archive/cic-pruned on;
 #                           TX_NEW=1 against a REV before the new
 #                           up-converter (DAC words not compared,
 #                           PureSignal off)
@@ -133,14 +136,19 @@ case "$which" in
         which=$which-$rate-${4:-all} ;;
     radioeq|corecmp)
         # radioeq: the Hermes-Lite 2 based core top (rtl/core/radio.sv, at
-        # git revision NEW, default b8b7fc9, its last) against its version
-        # at REV (default: the end of stage 1 of the core takeover).
+        # git revision NEW, default archive/core-hl2-last, its last) against
+        # its version at REV (default archive/core-stage1, the end of stage
+        # 1 of the core takeover).
         # corecmp: rtl/core/rbv_core.sv against radio.sv at REV (default
-        # b8b7fc9) with the driver's command translation
+        # archive/core-hl2-last) with the driver's command translation
         # (sim/core_cmp_tb.sv). Both with the core's modules as the images
         # build them and Quartus's models of its memories and multipliers
         # (altera_mf.v, 220model.v).
-        if [ "$which" = corecmp ]; then rev=${2:-b8b7fc9}; else rev=${2:-bfeb533}; fi
+        if [ "$which" = corecmp ]; then
+            rev=${2:-archive/core-hl2-last}
+        else
+            rev=${2:-archive/core-stage1}
+        fi
         core=build/hl2-sim/Hermes-Lite2-3e467fd/gateware/rtl
         if [ ! -d "$top/$core" ]; then
             mkdir -p "$top/build/hl2-sim"
@@ -158,14 +166,14 @@ case "$which" in
         done
         mkdir -p "$top/build/sim/$which-run"
         # The reference keeps the transmit CIC interpolator it was proven
-        # with (tx_cic.sv at bbf2960, renamed tx_cic_ref), so a change to
-        # rtl/core/tx_cic.sv is compared, not shared.
+        # with (tx_cic.sv at archive/tx-cic-ref, renamed tx_cic_ref), so a
+        # change to rtl/core/tx_cic.sv is compared, not shared.
         git -C "$top" show "$rev:gateware/rtl/core/radio.sv" |
             sed -e 's/^module radio (/module radio_ref (/' -e 's/^tx_cic in2 (/tx_cic_ref in2 (/' \
                 >"$top/build/sim/radio_ref.sv"
-        git -C "$top" show bbf2960:gateware/rtl/core/tx_cic.sv |
+        git -C "$top" show archive/tx-cic-ref:gateware/rtl/core/tx_cic.sv |
             sed 's/^module tx_cic (/module tx_cic_ref (/' >"$top/build/sim/tx_cic_ref.sv"
-        git -C "$top" show "${NEW:-b8b7fc9}:gateware/rtl/core/radio.sv" >"$top/build/sim/radio_new.sv"
+        git -C "$top" show "${NEW:-archive/core-hl2-last}:gateware/rtl/core/radio.sv" >"$top/build/sim/radio_new.sv"
         # The coefficient and sine tables are read from the directory the
         # run starts in.
         cp "$top/$core"/radio_openhpsdr1/firrom/*.mif "$top/$core"/nco/*.txt "$top/build/sim/$which-run/"
