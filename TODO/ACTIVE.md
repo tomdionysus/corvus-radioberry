@@ -39,13 +39,20 @@ item is removed from here and recorded at the top of
   five reads retried and passed "after 50 s (3 reloads)", a waiting rbcat
   opened after 56 s and streamed clean; SIGTERM ends a waiting open in
   13 ms; rmmod between retries 55 ms, no warnings; FT8 decoded on 20 m.
-  Up as PR #3 into main (carries develop's unreleased commits too);
-  GitHub checks on it pass. Owner said release (2026-12-14 ~18:30Z).
-  Next, in order: full `tools/ci-pi.sh` on neptune at the PR head; merge
-  PR #3 (merge commit); tag v0.8.1 on main; packages from the tag on a
-  cluster Pi into the apt incoming folder; the owner signs and uploads;
-  `gh release create` with the debs; CI green on main; develop brought
-  level with main.
+  Full `tools/ci-pi.sh` at 92dd698 on a cluster Pi 5 (no kernel headers
+  there, so no sparse or module build; both clean earlier): format, SPDX,
+  version, checkpatch, overlay, clang-tidy, release build 406 tests,
+  all six Verilator sims, ASan/UBSan 403 tests, coverage 393 tests and
+  100% of 5658 lines. PR #3 merged into main (bed689c), tagged v0.8.1,
+  pushed to both remotes; develop fast-forwarded to main. Packages
+  built from the tag, in the apt incoming folder.
+  Next, in order: the owner signs and uploads; check live against local;
+  `gh release create v0.8.1` with the debs; CI green on main.
+- Open (owner): corecmp's reference revisions (b8b7fc9, bbf2960) are in
+  no branch or tag, so `tools/ci-pi.sh` fails corecmp in a fresh clone;
+  an archive tag for each (as archive/rpi4-smi) would fix it.
+- Open (owner): GitHub wrote PR #3's merge commit with the account's
+  gmail address, not the tomcully.com one the history now uses.
 - History rewritten (owner, 2026-12-14): every commit and tag now Tom
   Cully with the tomcully.com address, force-pushed to both remotes; old
   history in build/before-author-fix.bundle, id map in
