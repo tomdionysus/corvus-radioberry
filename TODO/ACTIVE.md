@@ -7,15 +7,16 @@ item is removed from here and recorded at the top of
 
 ## Where things stand
 
-- Released: v0.8.0 (2026-11-30; Raspberry Pi 4 and 5, Linux 6.12 and
-  6.18). The radio core is this project's own
+- Released: v0.8.1 (2026-12-14; Raspberry Pi 4 and 5, Linux 6.12 and
+  6.18; gateware as 0.8.0). The radio core is this project's own
   ([gateware/docs/core.md](../gateware/docs/core.md)); the images have
   their own registers and the driver translates clients' Hermes-Lite 2
   commands; one image per board (`rpi5-pio`, `rpi4-i2s`) for each FPGA,
   the driver loading the 10CL025 image and falling back to the 10CL016
   image; the 10CL025 images receive and transmit on hardware, and users report the same for the 10CL016 images (no 10CL016 board here); the optional SoapySDR module;
   DKMS skips kernels older than 6.12, and the install says when no driver
-  was built for the running kernel.
+  was built for the running kernel; the driver reloads the gateware in
+  the background until the AD9866 answers.
 - Planned, not started: transmit predistortion in the gateware
   ([2026-11-20-dpd.md](2026-11-20-dpd.md)). Its first stage is a bench
   measurement with the board owner; nothing else starts before it.
@@ -25,39 +26,15 @@ item is removed from here and recorded at the top of
 
 ## Resume here
 
-- IN PROGRESS: 0.8.1 on `item/release-0.8.1` (owner, 2026-12-14). Its
-  feature: when AD9866 register 0x04 is still wrong after the driver's
-  restart and reload, the driver retries in the background (a reload
-  every 15 s while /dev/radioberry is closed, up to 10 minutes), logging
-  how long it took; open() waits meanwhile (radioberryd opens at start
-  and exits on failure, so refusing would hit systemd's restart limit).
-  Done: the code, its decision logic `rb_ad_retry_next()` unit-tested
-  (driver_tests 44 cases pass), docs and CHANGELOG, checkpatch clean,
-  W=1 and sparse module build clean. Hardware check done on a cluster
-  Pi 5 (2026-12-14, one run each): healthy board 0x36 at once, no retry,
-  rbcat clean at 192k and 384k; a test build reading 0xff for the first
-  five reads retried and passed "after 50 s (3 reloads)", a waiting rbcat
-  opened after 56 s and streamed clean; SIGTERM ends a waiting open in
-  13 ms; rmmod between retries 55 ms, no warnings; FT8 decoded on 20 m.
-  Full `tools/ci-pi.sh` at 92dd698 on a cluster Pi 5 (no kernel headers
-  there, so no sparse or module build; both clean earlier): format, SPDX,
-  version, checkpatch, overlay, clang-tidy, release build 406 tests,
-  all six Verilator sims, ASan/UBSan 403 tests, coverage 393 tests and
-  100% of 5658 lines. PR #3 merged into main (bed689c), tagged v0.8.1,
-  pushed to both remotes; develop fast-forwarded to main. Packages
-  built from the tag, in the apt incoming folder.
-  Next, in order: the owner signs and uploads; check live against local;
-  `gh release create v0.8.1` with the debs; CI green on main.
-- Open (owner): corecmp's reference revisions (b8b7fc9, bbf2960) are in
-  no branch or tag, so `tools/ci-pi.sh` fails corecmp in a fresh clone;
-  an archive tag for each (as archive/rpi4-smi) would fix it.
-- Open (owner): GitHub wrote PR #3's merge commit with the account's
-  gmail address, not the tomcully.com one the history now uses.
+- 0.8.1 released (2026-12-14; COMPLETED.md). Open: branch
+  item/release-0.8.1 and item/sim-archive-refs (both remotes) can go
+  (owner).
 - History rewritten (owner, 2026-12-14): every commit and tag now Tom
   Cully with the tomcully.com address, force-pushed to both remotes; old
   history in build/before-author-fix.bundle, id map in
   build/author-fix-commit-map. Old clones must reset onto the new
-  history.
+  history. GitHub wrote PR #3's merge commit with another address; it
+  was rewritten the same way and v0.8.1 moved to it, tree unchanged.
 - The 10CL016 user's board: after a cold start the AD9866 answered a
   sysfs reload at 147 s, not at 8 s; 384k then ran clean (the earlier
   stutter was this fault). The user runs a wait-and-reload script as a
@@ -97,6 +74,13 @@ item is removed from here and recorded at the top of
   full CI passes.
 - A release goes up as a pull request (owner, 2026-12-14); feature
   branches still squash into develop as before. 0.8.1 is PR #3.
+- Every commit carries the tomcully.com address (owner, 2026-12-14):
+  GitHub's merge commit for PR #3 was rewritten to it and main, develop
+  and v0.8.1 force-pushed before the GitHub release existed.
+- Old trees a tool needs are kept as archive tags of parentless commits
+  (owner, 2026-12-14), never by publishing the old history: the four
+  gateware simulation references are archive/core-hl2-last,
+  tx-cic-ref, core-stage1 and cic-pruned.
 - One package for both FPGAs (owner, 2026-12-13): the board offers no
   readable FPGA type, so the driver infers it from which image loads.
 - Every branch, tag and deletion goes to both remotes, GitHub and the

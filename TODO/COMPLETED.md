@@ -3,6 +3,19 @@
 Newest first. Each entry gives the date, what was done, its acceptance
 result, and where it lives.
 
+- 2026-12-14: Gateware simulation references (corecmp, radioeq) read
+  from archive tags (archive/core-hl2-last, tx-cic-ref, core-stage1,
+  cic-pruned) instead of commits no branch held. Acceptance: corecmp
+  passes from a fresh clone on a cluster Pi. develop `e8c4267`.
+- 2026-12-14: Released 0.8.1: the driver retries in the background
+  when AD9866 register 0x04 is still wrong after a reload. Acceptance:
+  full `tools/ci-pi.sh` on a cluster Pi 5 at the release head (release
+  build 406, ASan/UBSan 403, coverage 393 tests and 100% of 5658 lines,
+  six Verilator sims, clang-tidy, checkpatch, overlay); a forced retry
+  on hardware passed after 50 s (3 reloads), FT8 decoded on 20 m; GitHub
+  checks on PR #3 pass. PR #3 merged to main, tag v0.8.1, packages live
+  in the apt repository and byte-identical to the build from the tag,
+  GitHub release with the debs.
 - 2026-12-13: Tests: timing races that could fail a correct build
   closed (run rides on the last register sent; eight races found by
   reading; the idle-wake test). Acceptance: coverage build with SoapySDR
